@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#8ed8eb" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='5' width='54' height='54' rx='15' fill='%23ff713d'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='25' fill='white'%3ESB%3C/text%3E%3C/svg%3E" />
+  <title>Sheru Bhai Hill Climb</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell" id="gameShell">
+    <canvas id="gameCanvas" aria-label="Sheru Bhai Hill Climb game"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <button class="brand" id="homeButton" aria-label="Go to home screen"><span class="brand-mark">SB</span><span>SHERU BHAI<br><small>HILL CLIMB</small></span></button>
+      <div class="top-stats"><div class="stat-pill"><span class="stat-icon">🪙</span><b id="moneyValue">0</b></div><div class="stat-pill fuel-pill"><span class="stat-icon">⛽</span><div class="fuel-track"><i id="fuelFill"></i></div><b id="fuelValue">100%</b></div></div>
+      <button class="icon-button" id="soundButton" aria-label="Toggle sound">♫</button>
+    </header>
+
+    <section class="game-hud" id="gameHud" hidden>
+      <div class="run-stats"><span class="level-tag" id="mapTag">VILLAGE RUN</span><div class="distance"><b id="distanceValue">0</b><small>METERS</small></div></div>
+      <button class="pause-button" id="pauseButton">Ⅱ <span>PAUSE</span></button>
+    </section>
+
+    <section class="screen welcome-screen" id="welcomeScreen">
+      <div class="welcome-copy">
+        <div class="eyebrow"><span></span> INDIA'S WILDEST RIDE <span></span></div>
+        <h1>SHERU BHAI<br><em>HILL CLIMB</em></h1>
+        <p>One jeep. Endless hills. Full-on masti!</p>
+        <button class="primary-button" id="playButton"><span>START YOUR RIDE</span><b>➜</b></button>
+        <div class="best-distance">🏁 &nbsp; BEST DISTANCE <strong id="bestValue">0 m</strong></div>
+      </div>
+      <div class="welcome-tip"><span>💡</span><span><b>Pro tip</b><br>Balance your jeep mid-air to land safely!</span></div>
+      <div class="menu-actions"><button class="menu-button" id="garageButton"><span>🚘</span> GARAGE</button><button class="menu-button" id="mapsButton"><span>🗺️</span> MAPS</button></div>
+    </section>
+
+    <section class="screen pause-screen" id="pauseScreen" hidden>
+      <div class="modal-card"><div class="modal-icon">⏸️</div><div class="eyebrow">TAKE A BREATHER</div><h2>RIDE PAUSED</h2><p>Your jeep's waiting, Sheru Bhai.</p><button class="primary-button" id="resumeButton"><span>LET'S GO</span><b>➜</b></button><button class="text-button" id="quitButton">BACK TO GARAGE</button></div>
+    </section>
+
+    <section class="screen end-screen" id="endScreen" hidden>
+      <div class="modal-card result-card"><div class="modal-icon" id="endIcon">💥</div><div class="eyebrow" id="endEyebrow">OOPS!</div><h2 id="endTitle">RIDE OVER</h2><p id="endMessage">That was one bumpy ride!</p><div class="result-stats"><div><b id="resultDistance">0</b><small>METERS</small></div><div><b id="resultCoins">0</b><small>COINS FOUND</small></div></div><button class="primary-button" id="retryButton"><span>RIDE AGAIN</span><b>➜</b></button><button class="text-button" id="endHomeButton">BACK TO HOME</button></div>
+    </section>
+
+    <section class="screen garage-screen" id="garageScreen" hidden>
+      <div class="panel-card"><button class="close-button" data-close>✕</button><div class="eyebrow">PICK YOUR RIDE</div><h2>THE GARAGE</h2><p class="panel-subtitle">Every legend needs a legendary ride.</p><div class="vehicle-grid" id="vehicleGrid"></div><button class="primary-button panel-play" id="garagePlay"><span>TAKE THIS RIDE</span><b>➜</b></button></div>
+    </section>
+
+    <section class="screen maps-screen" id="mapsScreen" hidden>
+      <div class="panel-card"><button class="close-button" data-close>✕</button><div class="eyebrow">CHOOSE YOUR ADVENTURE</div><h2>NEW HORIZONS</h2><p class="panel-subtitle">Different roads. Same Sheru Bhai.</p><div class="map-grid" id="mapGrid"></div><button class="primary-button panel-play" id="mapPlay"><span>LET'S RIDE</span><b>➜</b></button></div>
+    </section>
+
+    <div class="touch-controls" id="touchControls" hidden>
+      <div class="tilt-controls"><span>LEAN</span><button data-control="tiltLeft" aria-label="Lean back">↶</button><button data-control="tiltRight" aria-label="Lean forward">↷</button></div>
+      <button class="drive-button brake-button" data-control="brake"><span>◀</span><b>BRAKE</b></button>
+      <button class="drive-button gas-button" data-control="gas"><span>⚡</span><b>GAS</b></button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
