@@ -18,6 +18,11 @@ const hemi = new THREE.HemisphereLight(0xeaf8ff, 0x7a5a3a, 1.35); scene.add(hemi
 const sun = new THREE.DirectionalLight(0xfff1d6, 4.2); sun.position.set(-45,75,25); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-95;sun.shadow.camera.right=95;sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95; sun.shadow.bias=-.00025; sun.shadow.normalBias=.02; scene.add(sun);
 const fill = new THREE.DirectionalLight(0xb9d7ff, .9); fill.position.set(60,35,-30); scene.add(fill);
 const mat=(color,rough=.85,metal=.02)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const colliders=[];
+function addBoxCollider(x,z,w,d){colliders.push({type:'box',x,z,w,d});}
+function addCircleCollider(x,z,r){colliders.push({type:'circle',x,z,r});}
+function blocked(x,z,r=0.55){for(const c of colliders){if(c.type==='circle'){if(Math.hypot(x-c.x,z-c.z)<r+c.r) return true;}else{const dx=Math.abs(x-c.x)-(c.w/2+r),dz=Math.abs(z-c.z)-(c.d/2+r);if(dx<0&&dz<0) return true;}}for(const car of cars){if(activeCar===car) continue; const dx=Math.abs(x-car.mesh.position.x)-1.6, dz=Math.abs(z-car.mesh.position.z)-2.3; if(dx<0&&dz<0) return true;}return false;}
+function moveWithCollision(obj,dx,dz,r=0.55){const nx=obj.position.x+dx,nz=obj.position.z+dz;if(!blocked(nx,obj.position.z,r))obj.position.x=nx;if(!blocked(obj.position.x,nz,r))obj.position.z=nz;}
 function tex(draw,repeatX=1,repeatY=1){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');draw(g,256);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX,repeatY);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
 const roadTex=tex((g,s)=>{g.fillStyle='#4a5157';g.fillRect(0,0,s,s);for(let i=0;i<4500;i++){const v=55+Math.random()*35;g.fillStyle=`rgba(${v},${v},${v},${Math.random()*.18})`;g.fillRect(Math.random()*s,Math.random()*s,2,2);}for(let i=0;i<180;i++){g.fillStyle='rgba(0,0,0,.08)';g.fillRect(Math.random()*s,Math.random()*s,18,2);}},8,8);
 const walkTex=tex((g,s)=>{g.fillStyle='#d8c3a0';g.fillRect(0,0,s,s);const step=s/8;for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=`rgba(120,90,60,${.04+Math.random()*.06})`;g.fillRect(x*step+2,y*step+2,step-4,step-4);g.strokeStyle='rgba(90,70,50,.25)';g.strokeRect(x*step+1,y*step+1,step-2,step-2);}for(let i=0;i<1200;i++){g.fillStyle='rgba(255,255,255,.04)';g.fillRect(Math.random()*s,Math.random()*s,2,2);}},10,10);
@@ -55,13 +60,14 @@ function createBlock(cx,cz){
     const doorMat=mat(0x5f432d,.8);box(scene,1.3,2.4,.1,doorMat,x,.17+1.2,z-d/2-.06);
     for(const side of [1,-1]){const aw=box(scene,.18,1.8,.7,mat(0x6a4b35,.7),x+side*w*.35,.17+2.2,z-d/2-.35);aw.rotation.x=.12;}
     if(Math.random()>.48){box(scene,4,.7,.16,mat([0x1c856a,0xc84837,0x244d74,0xdb8d1c][Math.floor(Math.random()*4)],.55,.06),x,.17+2.9,z-d/2-.2);}
+    addBoxCollider(x,z,w,d);
   }
   for(let k=0;k<4;k++)tree(cx+(k%2?17:-17),cz+(k<2?17:-17));
 }
-function tree(x,z){cyl(scene,.28,.42,2.8,mats.trunk,x,1.4,z);sphere(scene,1.8,mats.leaf,x,3.5,z,1.1,1.05,1);sphere(scene,1.25,mats.leaf2,x+.95,3.55,z-.45,1,1,1);sphere(scene,1.05,mats.leaf,x-.7,3.15,z+.35,.95,.9,.95);}
+function tree(x,z){cyl(scene,.28,.42,2.8,mats.trunk,x,1.4,z);sphere(scene,1.8,mats.leaf,x,3.5,z,1.1,1.05,1);sphere(scene,1.25,mats.leaf2,x+.95,3.55,z-.45,1,1,1);sphere(scene,1.05,mats.leaf,x-.7,3.15,z+.35,.95,.9,.95);addCircleCollider(x,z,.7);}
 // Central plaza and recognizable Indian street details.
 const plaza=box(scene,22,.16,22,new THREE.MeshStandardMaterial({color:0xe6c38a,roughness:.92}),18,.1,18);plaza.receiveShadow=true;
-for(let i=0;i<4;i++){const x=10+i*4.8;box(scene,3.9,2.6,2.9,mat([0xc84933,0x318668,0xe2a52c,0x4d83ad][i],.68,.04),x,1.35,19.2);box(scene,3.8,.25,3.1,mat(0xffd47c,.55,.08),x,2.65,19.2);}
+for(let i=0;i<4;i++){const x=10+i*4.8;box(scene,3.9,2.6,2.9,mat([0xc84933,0x318668,0xe2a52c,0x4d83ad][i],.68,.04),x,1.35,19.2);box(scene,3.8,.25,3.1,mat(0xffd47c,.55,.08),x,2.65,19.2);addBoxCollider(x,19.2,4,3);}
 const chaiSign=box(scene,6.2,.5,.14,mat(0x1a725f,.6,.05),18,3.25,17.6);chaiSign.userData.label='CUTTING CHAI';
 // Simple street lamp posts.
 for(let v=-180;v<=180;v+=30){for(const [x,z] of [[8.9,v],[-8.9,v],[v,8.9],[v,-8.9]]){cyl(scene,.08,.11,4.6,mat(0x3a454c,.55,.25),x,2.3,z);box(scene,.95,.14,.24,mat(0x4a5558,.55,.2),x,4.45,z);const bulb=sphere(scene,.22,new THREE.MeshStandardMaterial({color:0xfff2bf,emissive:0xffd36a,emissiveIntensity:1.2,roughness:.35}),x,4.3,z,1,.7,1);bulb.castShadow=false;}}
@@ -146,6 +152,7 @@ function togglePause(){gamePaused=!gamePaused;$('#pause-overlay').classList.togg
 $('#map-toggle').onclick=()=>$('#map-wrap').classList.toggle('hidden');
 // Food cart, bunting and a few small street props give the plaza its local character.
 const cart=new THREE.Group();cart.position.set(15,0,20.5);scene.add(cart);box(cart,2.4,.95,1.3,mat(0xc9583c),0,.68,0);box(cart,2.65,.17,1.5,mat(0xf6c84f),0,1.3,0);for(const x of [-1,1])cyl(cart,.08,.08,1.7,mat(0x584b3d),x*1.1,.9,0,8);box(cart,2.3,.65,.08,mat(0xe4a24c),0,1.75,0);box(cart,.6,.23,.09,mat(0x267558),0,2.12,.01);
+addBoxCollider(15,20.5,2.8,1.8);
 for(let i=0;i<6;i++){const bunting=new THREE.Mesh(new THREE.ConeGeometry(.12,.2,3),mat([0xed5944,0xffd24b,0x378b63][i%3]));bunting.rotation.z=Math.PI; bunting.position.set(11+i*2.6,3.8,20.5);scene.add(bunting);}
 // Tiny road islands with palms, planters and a temple roof in the distance.
 for(let i=0;i<8;i++){const x=-40+i*12;box(scene,3,.32,1.5,mat(0x789354),x,.22,7.7);for(const s of [-.65,.65])sphere(scene,.5,mats.leaf2,x+s,.7,7.7,.8,1,.8);}
@@ -162,7 +169,7 @@ const cameraTarget=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),clock=n
 function update(dt){elapsed+=dt;if(gamePaused||!$('#mission-modal').classList.contains('hidden')||dialogueOpen)return;
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;let iz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+joy.y;const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il;}
  if(activeCar){const car=activeCar,acc=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+joy.y;const steer=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;car.speed+=acc*11*dt;car.speed*=Math.pow(.985,dt*60);car.speed=THREE.MathUtils.clamp(car.speed,-7,16);car.yaw-=steer*dt*Math.min(Math.abs(car.speed)*.075,.9)*Math.sign(car.speed||1);car.mesh.rotation.y=car.yaw;car.mesh.position.x+=Math.sin(car.yaw)*car.speed*dt;car.mesh.position.z+=Math.cos(car.yaw)*car.speed*dt;car.mesh.position.x=THREE.MathUtils.clamp(car.mesh.position.x,-215,215);car.mesh.position.z=THREE.MathUtils.clamp(car.mesh.position.z,-215,215);for(const wheel of car.mesh.userData.wheels)wheel.rotation.x=car.speed*dt*1.8;
- }else if(il>.03){const camForward=new THREE.Vector3();camera.getWorldDirection(camForward);camForward.y=0;camForward.normalize();const camRight=new THREE.Vector3().crossVectors(camForward,new THREE.Vector3(0,1,0)).normalize();const mx=camForward.x*iz+camRight.x*ix;const mz=camForward.z*iz+camRight.z*ix;const ml=Math.hypot(mx,mz)||1;const velocity=keys.ShiftLeft||keys.ShiftRight?8.3:5.2;sheru.position.x+=(mx/ml)*velocity*dt;sheru.position.z+=(mz/ml)*velocity*dt;playerYaw=Math.atan2(mx,mz);sheru.rotation.y=playerYaw;for(let i=0;i<sheru.userData.legs.length;i++)sheru.userData.legs[i].rotation.x=Math.sin(elapsed*12+i*Math.PI)*.52;}else{for(const leg of sheru.userData.legs)leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,0,8,dt);}
+ }else if(il>.03){const camForward=new THREE.Vector3();camera.getWorldDirection(camForward);camForward.y=0;camForward.normalize();const camRight=new THREE.Vector3().crossVectors(camForward,new THREE.Vector3(0,1,0)).normalize();const mx=camForward.x*iz+camRight.x*ix;const mz=camForward.z*iz+camRight.z*ix;const ml=Math.hypot(mx,mz)||1;const velocity=keys.ShiftLeft||keys.ShiftRight?8.3:5.2;moveWithCollision(sheru,(mx/ml)*velocity*dt,(mz/ml)*velocity*dt,0.6);playerYaw=Math.atan2(mx,mz);sheru.rotation.y=playerYaw;for(let i=0;i<sheru.userData.legs.length;i++)sheru.userData.legs[i].rotation.x=Math.sin(elapsed*12+i*Math.PI)*.52;}else{for(const leg of sheru.userData.legs)leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,0,8,dt);}
  if(!activeCar){sheru.position.x=THREE.MathUtils.clamp(sheru.position.x,-215,215);sheru.position.z=THREE.MathUtils.clamp(sheru.position.z,-215,215);if(!onGround){jumpVelocity-=19*dt;sheru.position.y+=jumpVelocity*dt;if(sheru.position.y<=0){sheru.position.y=0;jumpVelocity=0;onGround=true;}}sheru.userData.body.position.y=onGround&&il>.03?Math.abs(Math.sin(elapsed*12))*.07:0;}
  for(const w of walkers){w.phase+=dt*w.speed;w.mesh.position.x+=Math.sin(w.dir)*w.speed*dt;w.mesh.position.z+=Math.cos(w.dir)*w.speed*dt;if(Math.abs(w.mesh.position.x)>55||Math.abs(w.mesh.position.z)>55)w.dir+=Math.PI;w.mesh.rotation.y=w.dir;w.mesh.position.y=Math.abs(Math.sin(w.phase*5))*.025;}
  marker.visible=!!currentMission();marker.position.y=.12+Math.sin(elapsed*2.8)*.12;marker.children[2].rotation.y=elapsed*1.2;
